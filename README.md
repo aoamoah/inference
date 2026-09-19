@@ -46,8 +46,13 @@ python3 -m venv venv && venv/bin/pip install -r requirements.txt
 venv/bin/python app.py                       # Windows: venv\Scripts\python app.py
 ```
 
-To ship different models, replace the ONNX files and the spec together —
-they only work as the set exported from one run.
+To change what ships, rebuild the folder from trainer runs — one run or
+several (e.g. one per corpus); their specs are checked for matching settings
+and merged, and models over 95 MB are left out because GitHub refuses them:
+
+```bash
+venv/bin/python bundle_models.py ../airwrite_trainer/reports/run_A ../airwrite_trainer/reports/run_B
+```
 
 ## Tests — run these before trusting anything the app displays
 

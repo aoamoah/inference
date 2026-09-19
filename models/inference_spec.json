@@ -1,6 +1,6 @@
 {
   "spec_version": 3,
-  "generated_from_run": "run_20260919_111449",
+  "generated_from_run": "run_20260919_111449 + run_20260919_124815 + run_20260919_192504",
   "labels": {
     "0": "not_writing",
     "1": "writing"
@@ -231,6 +231,186 @@
         "n": 15
       },
       "f1_writing_mean": 0.734
+    },
+    "dataset_IPN_random_forest": {
+      "recommended": 0.49,
+      "exported_fold": 0.4767,
+      "across_folds": {
+        "min": 0.41,
+        "max": 0.56,
+        "n": 15
+      },
+      "f1_writing_mean": 0.6735
+    },
+    "dataset_IPN_velocity_threshold": {
+      "recommended": 0.2286,
+      "exported_fold": 0.2046,
+      "across_folds": {
+        "min": 0.1614,
+        "max": 0.2771,
+        "n": 15
+      },
+      "f1_writing_mean": 0.4456
+    },
+    "dataset_IPN_extension_threshold": {
+      "recommended": 0.9612,
+      "exported_fold": 0.9606,
+      "across_folds": {
+        "min": 0.9535,
+        "max": 1.0169,
+        "n": 15
+      },
+      "f1_writing_mean": 0.5683
+    },
+    "dataset_IPN_lstm_w15": {
+      "recommended": 0.5663,
+      "exported_fold": 0.372,
+      "across_folds": {
+        "min": 0.0053,
+        "max": 0.7324,
+        "n": 15
+      },
+      "f1_writing_mean": 0.6717
+    },
+    "dataset_IPN_gru_w15": {
+      "recommended": 0.5351,
+      "exported_fold": 0.4116,
+      "across_folds": {
+        "min": 0.0067,
+        "max": 0.7783,
+        "n": 15
+      },
+      "f1_writing_mean": 0.6583
+    },
+    "dataset_IPN_lstm_w30": {
+      "recommended": 0.4997,
+      "exported_fold": 0.4236,
+      "across_folds": {
+        "min": 0.3772,
+        "max": 0.8391,
+        "n": 15
+      },
+      "f1_writing_mean": 0.7116
+    },
+    "dataset_IPN_gru_w30": {
+      "recommended": 0.576,
+      "exported_fold": 0.4399,
+      "across_folds": {
+        "min": 0.3424,
+        "max": 0.8217,
+        "n": 15
+      },
+      "f1_writing_mean": 0.6908
+    },
+    "dataset_IPN_lstm_w60": {
+      "recommended": 0.5405,
+      "exported_fold": 0.5405,
+      "across_folds": {
+        "min": 0.3984,
+        "max": 0.8807,
+        "n": 15
+      },
+      "f1_writing_mean": 0.703
+    },
+    "dataset_IPN_gru_w60": {
+      "recommended": 0.5506,
+      "exported_fold": 0.4735,
+      "across_folds": {
+        "min": 0.0074,
+        "max": 0.8634,
+        "n": 15
+      },
+      "f1_writing_mean": 0.678
+    },
+    "dataset_WITA_random_forest": {
+      "recommended": 0.35,
+      "exported_fold": 0.5033,
+      "across_folds": {
+        "min": 0.2567,
+        "max": 0.5033,
+        "n": 7
+      },
+      "f1_writing_mean": 0.8742
+    },
+    "dataset_WITA_velocity_threshold": {
+      "recommended": 0.8601,
+      "exported_fold": 0.8707,
+      "across_folds": {
+        "min": 0.7705,
+        "max": 0.9809,
+        "n": 7
+      },
+      "f1_writing_mean": 0.9059
+    },
+    "dataset_WITA_extension_threshold": {
+      "recommended": 0.3741,
+      "exported_fold": 0.3727,
+      "across_folds": {
+        "min": 0.3355,
+        "max": 0.3952,
+        "n": 7
+      },
+      "f1_writing_mean": 0.8639
+    },
+    "dataset_WITA_lstm_w15": {
+      "recommended": 0.2748,
+      "exported_fold": 0.3111,
+      "across_folds": {
+        "min": 0.0856,
+        "max": 0.5888,
+        "n": 7
+      },
+      "f1_writing_mean": 0.9067
+    },
+    "dataset_WITA_gru_w15": {
+      "recommended": 0.1979,
+      "exported_fold": 0.1979,
+      "across_folds": {
+        "min": 0.0585,
+        "max": 0.4447,
+        "n": 7
+      },
+      "f1_writing_mean": 0.9062
+    },
+    "dataset_WITA_lstm_w30": {
+      "recommended": 0.2665,
+      "exported_fold": 0.2404,
+      "across_folds": {
+        "min": 0.0987,
+        "max": 0.5287,
+        "n": 7
+      },
+      "f1_writing_mean": 0.867
+    },
+    "dataset_WITA_gru_w30": {
+      "recommended": 0.4359,
+      "exported_fold": 0.4359,
+      "across_folds": {
+        "min": 0.0913,
+        "max": 0.6525,
+        "n": 7
+      },
+      "f1_writing_mean": 0.8603
+    },
+    "dataset_WITA_lstm_w60": {
+      "recommended": 0.3189,
+      "exported_fold": 0.1384,
+      "across_folds": {
+        "min": 0.1164,
+        "max": 0.5597,
+        "n": 7
+      },
+      "f1_writing_mean": 0.7824
+    },
+    "dataset_WITA_gru_w60": {
+      "recommended": 0.3532,
+      "exported_fold": 0.3532,
+      "across_folds": {
+        "min": 0.1323,
+        "max": 0.5207,
+        "n": 7
+      },
+      "f1_writing_mean": 0.7368
     }
   },
   "smoothing": {
@@ -272,6 +452,19 @@
     "dataset_lstm_w15.onnx",
     "dataset_lstm_w30.onnx",
     "dataset_lstm_w60.onnx",
-    "dataset_random_forest.onnx"
+    "dataset_random_forest.onnx",
+    "dataset_IPN_gru_w15.onnx",
+    "dataset_IPN_gru_w30.onnx",
+    "dataset_IPN_gru_w60.onnx",
+    "dataset_IPN_lstm_w15.onnx",
+    "dataset_IPN_lstm_w30.onnx",
+    "dataset_IPN_lstm_w60.onnx",
+    "dataset_WITA_gru_w15.onnx",
+    "dataset_WITA_gru_w30.onnx",
+    "dataset_WITA_gru_w60.onnx",
+    "dataset_WITA_lstm_w15.onnx",
+    "dataset_WITA_lstm_w30.onnx",
+    "dataset_WITA_lstm_w60.onnx",
+    "dataset_WITA_random_forest.onnx"
   ]
 }
