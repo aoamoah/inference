@@ -1,0 +1,277 @@
+{
+  "spec_version": 3,
+  "generated_from_run": "run_20260919_111449",
+  "labels": {
+    "0": "not_writing",
+    "1": "writing"
+  },
+  "n_features": 76,
+  "feature_order": [
+    "hand_detected",
+    "l0_x",
+    "l0_y",
+    "l0_z",
+    "l1_x",
+    "l1_y",
+    "l1_z",
+    "l2_x",
+    "l2_y",
+    "l2_z",
+    "l3_x",
+    "l3_y",
+    "l3_z",
+    "l4_x",
+    "l4_y",
+    "l4_z",
+    "l5_x",
+    "l5_y",
+    "l5_z",
+    "l6_x",
+    "l6_y",
+    "l6_z",
+    "l7_x",
+    "l7_y",
+    "l7_z",
+    "l8_x",
+    "l8_y",
+    "l8_z",
+    "l9_x",
+    "l9_y",
+    "l9_z",
+    "l10_x",
+    "l10_y",
+    "l10_z",
+    "l11_x",
+    "l11_y",
+    "l11_z",
+    "l12_x",
+    "l12_y",
+    "l12_z",
+    "l13_x",
+    "l13_y",
+    "l13_z",
+    "l14_x",
+    "l14_y",
+    "l14_z",
+    "l15_x",
+    "l15_y",
+    "l15_z",
+    "l16_x",
+    "l16_y",
+    "l16_z",
+    "l17_x",
+    "l17_y",
+    "l17_z",
+    "l18_x",
+    "l18_y",
+    "l18_z",
+    "l19_x",
+    "l19_y",
+    "l19_z",
+    "l20_x",
+    "l20_y",
+    "l20_z",
+    "mot_tip_speed",
+    "mot_tip_speed_m5",
+    "mot_tip_speed_m15",
+    "mot_tip_speed_m31",
+    "mot_tip_speed_sd15",
+    "mot_tip_speed_sd31",
+    "mot_wrist_speed",
+    "mot_wrist_speed_m5",
+    "mot_wrist_speed_m15",
+    "mot_wrist_speed_m31",
+    "mot_wrist_speed_sd15",
+    "mot_wrist_speed_sd31"
+  ],
+  "feature_groups": {
+    "pose": 63,
+    "motion": 12,
+    "velocity": 0,
+    "flags": [
+      "hand_detected"
+    ]
+  },
+  "no_hand_frame": "every feature is 0.0, hand_detected included. In training P(writing | no hand) = 0.03 against 0.38 when a hand is present, so a no-hand frame is very nearly a free 'not writing' \u2014 do not treat a run of them as confident evidence.",
+  "preprocessing": {
+    "pipeline": [
+      {
+        "step": "0. resample to a fixed frame rate",
+        "what": "run the pipeline on a 30 Hz clock: at each tick take the most recent MediaPipe result (sample and hold) and use the tick time as its timestamp",
+        "why": "training resampled every session onto this rate, so every window length, rolling window and smoothing duration is a fixed duration. A live stream at another rate (MediaPipe alone caps near 25 fps) must be held onto the same clock, or a 30-frame window stops meaning one second."
+      },
+      {
+        "step": "1. aspect correction",
+        "what": "multiply every landmark x by (frame_width / frame_height)",
+        "why": "MediaPipe x is a fraction of frame width and y a fraction of frame height, so on any non-square frame the two axes carry different scales. Training rescaled x into image-height units; the app MUST do the same using its own live capture resolution."
+      },
+      {
+        "step": "2. elapsed time per frame",
+        "what": "dt = seconds since the previous frame, from the capture clock; clamp to [0.005, 0.200] s and substitute the running median when outside that range",
+        "why": "every speed below is per second, not per frame, so the model behaves identically at 30 and 60 fps. Do NOT assume a fixed frame interval."
+      },
+      {
+        "step": "3. motion features",
+        "what": "hand_scale = ||l9 - l0|| (wrist to middle-finger MCP) on the aspect-corrected frame. For the index fingertip (l8, prefix mot_tip) and the wrist (l0, prefix mot_wrist): speed = ||p[t]/scale - p[t-1]/scale|| / dt, in hand-widths per second. Then a trailing rolling mean over [5, 15, 31] frames and a trailing rolling standard deviation (ddof=1) over [15, 31] frames, min_periods 1 for the means and 2 for the deviations.",
+        "why": "air-writing is mostly whole-hand translation, which wrist normalisation deletes. These are computed BEFORE it, on un-normalised coordinates. A frame with no hand breaks the difference (it does not span the gap) and contributes speed 0.",
+        "live_note": "trailing windows, as in training \u2014 computable live."
+      },
+      {
+        "step": "4. wrist normalisation of the pose",
+        "what": "on the image landmarks (l0..l20): subtract landmark 0 x/y/z from every landmark, then divide all coordinates by the largest distance of any landmark from the wrist (hand span). All-zero frames stay zero.",
+        "why": "removes where the hand is on screen and how large it is."
+      },
+      {
+        "step": "5. canonical hand",
+        "what": "if MediaPipe's handedness label for the tracked hand is 'Left', negate the x of every wrist-normalised pose coordinate. Motion features are NOT mirrored.",
+        "why": "left hands and mirrored front-camera sources were mapped into right-hand form in training; speeds are unchanged by a mirror, so only the pose is flipped."
+      }
+    ],
+    "order_matters": "apply the steps in the listed order; each depends on the previous one",
+    "drop_undetected": false,
+    "aspect_correct": true,
+    "time_normalize": true,
+    "add_motion": true,
+    "add_velocity": false,
+    "normalize": "wrist",
+    "causal_motion": true,
+    "target_fps": 30,
+    "pose_source": "image",
+    "mirror_left_hands": true
+  },
+  "decision_threshold": 0.5,
+  "decision_threshold_note": "0.5 is a placeholder and performed measurably worse than a fitted point. Use per_model_threshold[<model>].recommended below.",
+  "per_model_threshold": {
+    "dataset_random_forest": {
+      "recommended": 0.5167,
+      "exported_fold": 0.5167,
+      "across_folds": {
+        "min": 0.12,
+        "max": 0.5733,
+        "n": 15
+      },
+      "f1_writing_mean": 0.7518
+    },
+    "dataset_velocity_threshold": {
+      "recommended": 0.126,
+      "exported_fold": 0.1179,
+      "across_folds": {
+        "min": 0.1179,
+        "max": 0.1719,
+        "n": 15
+      },
+      "f1_writing_mean": 0.7582
+    },
+    "dataset_extension_threshold": {
+      "recommended": 0.3901,
+      "exported_fold": 0.3122,
+      "across_folds": {
+        "min": 0.143,
+        "max": 0.3983,
+        "n": 15
+      },
+      "f1_writing_mean": 0.7288
+    },
+    "dataset_lstm_w15": {
+      "recommended": 0.3595,
+      "exported_fold": 0.2466,
+      "across_folds": {
+        "min": 0.0919,
+        "max": 0.5687,
+        "n": 15
+      },
+      "f1_writing_mean": 0.7431
+    },
+    "dataset_gru_w15": {
+      "recommended": 0.316,
+      "exported_fold": 0.372,
+      "across_folds": {
+        "min": 0.1449,
+        "max": 0.5599,
+        "n": 15
+      },
+      "f1_writing_mean": 0.7266
+    },
+    "dataset_lstm_w30": {
+      "recommended": 0.2901,
+      "exported_fold": 0.3202,
+      "across_folds": {
+        "min": 0.0653,
+        "max": 0.5819,
+        "n": 15
+      },
+      "f1_writing_mean": 0.7341
+    },
+    "dataset_gru_w30": {
+      "recommended": 0.2826,
+      "exported_fold": 0.0732,
+      "across_folds": {
+        "min": 0.0732,
+        "max": 0.6828,
+        "n": 15
+      },
+      "f1_writing_mean": 0.7455
+    },
+    "dataset_lstm_w60": {
+      "recommended": 0.2381,
+      "exported_fold": 0.2381,
+      "across_folds": {
+        "min": 0.0675,
+        "max": 0.5114,
+        "n": 15
+      },
+      "f1_writing_mean": 0.7323
+    },
+    "dataset_gru_w60": {
+      "recommended": 0.2982,
+      "exported_fold": 0.1926,
+      "across_folds": {
+        "min": 0.0876,
+        "max": 0.6187,
+        "n": 15
+      },
+      "f1_writing_mean": 0.734
+    }
+  },
+  "smoothing": {
+    "enabled": true,
+    "band": 0.2,
+    "min_on": 3,
+    "min_off": 3,
+    "description": "hysteresis then minimum durations: enter writing when p >= threshold + band/2, leave when p < threshold - band/2; then delete predicted runs shorter than min_on frames and fill gaps shorter than min_off. Measured to roughly halve fragmentation for frame-level models.",
+    "applies_to": "frame-level models (random_forest and the rule baselines). Measured to HURT the recurrent models, whose overlapping windows already smooth the output \u2014 leave it off for lstm/gru."
+  },
+  "recurrent_input": {
+    "shape": "[1, window, n_features] float32, oldest frame first",
+    "windows_trained": [
+      {
+        "size": 15,
+        "stride": 5
+      },
+      {
+        "size": 30,
+        "stride": 5
+      },
+      {
+        "size": 60,
+        "stride": 10
+      }
+    ],
+    "output": "sigmoid probability of 'writing'",
+    "window_label": "last",
+    "window_label_note": "'last': the output is the state of the NEWEST frame in the window \u2014 apply it to that frame, not to the window's middle."
+  },
+  "random_forest_input": {
+    "shape": "[1, n_features] float32 (single frame)",
+    "output": "outputs: [label, probabilities[not_writing, writing]]"
+  },
+  "models": [
+    "dataset_gru_w15.onnx",
+    "dataset_gru_w30.onnx",
+    "dataset_gru_w60.onnx",
+    "dataset_lstm_w15.onnx",
+    "dataset_lstm_w30.onnx",
+    "dataset_lstm_w60.onnx",
+    "dataset_random_forest.onnx"
+  ]
+}
