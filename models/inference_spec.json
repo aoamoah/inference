@@ -1,6 +1,6 @@
 {
   "spec_version": 3,
-  "generated_from_run": "run_20260919_111449 + run_20260919_124815 + run_20260919_192504",
+  "generated_from_run": "run_20260919_211002 + run_20260919_124815 + run_20260919_192504",
   "labels": {
     "0": "not_writing",
     "1": "writing"
@@ -143,94 +143,94 @@
   "decision_threshold_note": "0.5 is a placeholder and performed measurably worse than a fitted point. Use per_model_threshold[<model>].recommended below.",
   "per_model_threshold": {
     "dataset_random_forest": {
-      "recommended": 0.5167,
-      "exported_fold": 0.5167,
+      "recommended": 0.2812,
+      "exported_fold": 0.506,
       "across_folds": {
-        "min": 0.12,
-        "max": 0.5733,
+        "min": 0.17,
+        "max": 0.55,
         "n": 15
       },
-      "f1_writing_mean": 0.7518
+      "f1_writing_mean": 0.7797
     },
     "dataset_velocity_threshold": {
-      "recommended": 0.126,
-      "exported_fold": 0.1179,
+      "recommended": 0.1615,
+      "exported_fold": 0.1283,
       "across_folds": {
-        "min": 0.1179,
+        "min": 0.1257,
         "max": 0.1719,
         "n": 15
       },
-      "f1_writing_mean": 0.7582
+      "f1_writing_mean": 0.7712
     },
     "dataset_extension_threshold": {
-      "recommended": 0.3901,
-      "exported_fold": 0.3122,
+      "recommended": 0.3309,
+      "exported_fold": 0.3128,
       "across_folds": {
-        "min": 0.143,
-        "max": 0.3983,
+        "min": 0.1615,
+        "max": 0.4006,
         "n": 15
       },
-      "f1_writing_mean": 0.7288
+      "f1_writing_mean": 0.7444
     },
     "dataset_lstm_w15": {
-      "recommended": 0.3595,
-      "exported_fold": 0.2466,
+      "recommended": 0.1496,
+      "exported_fold": 0.5513,
       "across_folds": {
-        "min": 0.0919,
-        "max": 0.5687,
+        "min": 0.025,
+        "max": 0.5513,
         "n": 15
       },
-      "f1_writing_mean": 0.7431
+      "f1_writing_mean": 0.7655
     },
     "dataset_gru_w15": {
-      "recommended": 0.316,
-      "exported_fold": 0.372,
+      "recommended": 0.114,
+      "exported_fold": 0.1885,
       "across_folds": {
-        "min": 0.1449,
-        "max": 0.5599,
+        "min": 0.0282,
+        "max": 0.4451,
         "n": 15
       },
-      "f1_writing_mean": 0.7266
+      "f1_writing_mean": 0.7644
     },
     "dataset_lstm_w30": {
-      "recommended": 0.2901,
-      "exported_fold": 0.3202,
+      "recommended": 0.139,
+      "exported_fold": 0.6109,
       "across_folds": {
-        "min": 0.0653,
-        "max": 0.5819,
+        "min": 0.0154,
+        "max": 0.6109,
         "n": 15
       },
-      "f1_writing_mean": 0.7341
+      "f1_writing_mean": 0.7368
     },
     "dataset_gru_w30": {
-      "recommended": 0.2826,
-      "exported_fold": 0.0732,
+      "recommended": 0.1028,
+      "exported_fold": 0.4364,
       "across_folds": {
-        "min": 0.0732,
-        "max": 0.6828,
+        "min": 0.0175,
+        "max": 0.4364,
         "n": 15
       },
-      "f1_writing_mean": 0.7455
+      "f1_writing_mean": 0.7864
     },
     "dataset_lstm_w60": {
-      "recommended": 0.2381,
-      "exported_fold": 0.2381,
+      "recommended": 0.1379,
+      "exported_fold": 0.162,
       "across_folds": {
-        "min": 0.0675,
-        "max": 0.5114,
+        "min": 0.0284,
+        "max": 0.41,
         "n": 15
       },
-      "f1_writing_mean": 0.7323
+      "f1_writing_mean": 0.7473
     },
     "dataset_gru_w60": {
-      "recommended": 0.2982,
-      "exported_fold": 0.1926,
+      "recommended": 0.2219,
+      "exported_fold": 0.3247,
       "across_folds": {
-        "min": 0.0876,
-        "max": 0.6187,
+        "min": 0.0814,
+        "max": 0.3689,
         "n": 15
       },
-      "f1_writing_mean": 0.734
+      "f1_writing_mean": 0.7735
     },
     "dataset_IPN_random_forest": {
       "recommended": 0.49,

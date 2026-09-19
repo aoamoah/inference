@@ -29,6 +29,7 @@ from airwrite_live.models import LoadedModel, discover
 from airwrite_live.pipeline import (ERASING, InferencePipeline, WARMUP, WRITING,
                                     check_feature_order)
 from airwrite_live.session_log import SessionLog
+from airwrite_live.trail import PenTrail
 from airwrite_live.spec import SpecError, load_spec
 
 # MediaPipe hand skeleton, for the overlay only
@@ -96,6 +97,7 @@ class MainWindow(QMainWindow):
         self.landmarker: HandLandmarker | None = None
         self.log: SessionLog | None = None
         self._fps_times: list[float] = []
+        self.trail = PenTrail()
 
         self._build_ui()
 
@@ -142,6 +144,15 @@ class MainWindow(QMainWindow):
         self.guard_check.toggled.connect(self._on_guard_toggled)
         self.log_check = QCheckBox("Log session to CSV")
         self.log_check.setChecked(True)
+        self.trail_check = QCheckBox("Pen trail")
+        self.trail_check.setChecked(True)
+        self.trail_check.setToolTip(
+            "Draw the index fingertip's path while the state is WRITING.\n"
+            "The pen lifts whenever the state leaves writing, so the trail\n"
+            "shows exactly what the detector thinks was written. A fist\n"
+            "(eraser gesture) or Clear trail wipes it.")
+        self.clear_trail_button = QPushButton("Clear trail")
+        self.clear_trail_button.clicked.connect(self.trail.clear)
 
         self.latency_label = QLabel("—")
         self.latency_label.setStyleSheet("font-family:monospace")
@@ -164,6 +175,7 @@ class MainWindow(QMainWindow):
         sform.addRow(self.smoothing_check)
         sform.addRow(self.eraser_check)
         sform.addRow(self.guard_check)
+        sform.addRow(self.trail_check, self.clear_trail_button)
         sform.addRow(self.log_check)
 
         perf = QGroupBox("Performance")
@@ -236,6 +248,7 @@ class MainWindow(QMainWindow):
             self._start()
 
     def _start(self):
+        self.trail.clear()
         identity = self._current_identity()
         try:
             model = LoadedModel(identity, self.spec)
@@ -301,6 +314,9 @@ class MainWindow(QMainWindow):
     @Slot(object, object)
     def _on_frame(self, result, bgr):
         display = cv2.flip(bgr, 1)          # mirror for the user only
+        self.trail.update(result.state, result.landmarks)
+        if self.trail_check.isChecked():
+            self.trail.draw(display)
         if result.landmarks is not None:
             self._draw_skeleton(display, result.landmarks)
         image = cv2.cvtColor(display, cv2.COLOR_BGR2RGB)
