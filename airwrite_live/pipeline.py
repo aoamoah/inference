@@ -24,6 +24,14 @@ from .spec import InferenceSpec, SpecError
 
 WRITING, NOT_WRITING, ERASING, WARMUP = "writing", "not_writing", "erasing", "warming_up"
 
+# After this long with no tracked hand the state is forced to not-writing.
+# With no hand every input feature is zero, and what a model makes of that
+# depends on how many such frames its corpus had: IPN models (28% no-hand,
+# mostly not-writing) score it low, but WITA models (1% no-hand) and a corpus
+# with a failed extraction score it as writing. A second is long enough to
+# ride out a tracker dropout mid-stroke, which training labels as writing.
+NO_HAND_GUARD_S = 1.0
+
 
 @dataclass
 class FrameResult:
@@ -40,6 +48,7 @@ class FrameResult:
     handedness: str = ""
     clock_mode: str = ""
     camera_fps: float | None = None
+    no_hand_guard: bool = False     # state forced to not-writing: hand gone too long
 
     @property
     def total_ms(self) -> float:
@@ -90,7 +99,8 @@ class InferencePipeline:
 
     def __init__(self, model: LoadedModel, spec: InferenceSpec,
                  landmarker: HandLandmarker, aspect: float = 4 / 3,
-                 smoothing: bool = True, eraser: bool = True):
+                 smoothing: bool = True, eraser: bool = True,
+                 no_hand_guard: bool = True):
         check_feature_order(spec)
         self.model = model
         self.spec = spec
@@ -105,6 +115,8 @@ class InferencePipeline:
         self.frame_index = 0
         self._last = (None, False, WARMUP)
         self._t0 = time.perf_counter()
+        self.no_hand_guard = no_hand_guard
+        self._no_hand_since: float | None = None
 
     def _smoother(self, model: LoadedModel, smoothing: bool) -> LiveSmoother:
         cfg = self.spec.smoothing
@@ -166,6 +178,20 @@ class InferencePipeline:
         xyz = hand.xyz if hand is not None else None
         eraser_active = self.eraser.update(xyz)
         probability, raw, state = self._last
+
+        # The model's probability is kept (and logged) untouched; only the
+        # displayed state is overridden, so the log still shows what the
+        # model itself did with an empty input
+        if hand is None:
+            if self._no_hand_since is None:
+                self._no_hand_since = now
+        else:
+            self._no_hand_since = None
+        guarded = (self.no_hand_guard and self._no_hand_since is not None
+                   and now - self._no_hand_since >= NO_HAND_GUARD_S
+                   and state == WRITING)
+        if guarded:
+            state = NOT_WRITING
         if eraser_active:
             # The eraser takes precedence; a fist scores as not-writing
             # anyway, so this is precedence rather than conflict
@@ -186,6 +212,7 @@ class InferencePipeline:
             handedness=hand.handedness if hand is not None else "",
             clock_mode=self.features.clock.mode,
             camera_fps=self.features.clock.measured_fps,
+            no_hand_guard=guarded,
         )
 
     @property

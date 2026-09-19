@@ -133,6 +133,13 @@ class MainWindow(QMainWindow):
             "ones — it is disabled automatically for LSTM/GRU.")
         self.eraser_check = QCheckBox("Eraser gesture (fist)")
         self.eraser_check.setChecked(True)
+        self.guard_check = QCheckBox("No-hand guard (1 s)")
+        self.guard_check.setChecked(True)
+        self.guard_check.setToolTip(
+            "Show NOT WRITING once no hand has been tracked for a second.\n"
+            "Models trained with few no-hand frames (WITA) can score an empty\n"
+            "input as writing. p(writing) still shows the model's own output.")
+        self.guard_check.toggled.connect(self._on_guard_toggled)
         self.log_check = QCheckBox("Log session to CSV")
         self.log_check.setChecked(True)
 
@@ -156,6 +163,7 @@ class MainWindow(QMainWindow):
         sform.addRow("Target hand", self.hand_box)
         sform.addRow(self.smoothing_check)
         sform.addRow(self.eraser_check)
+        sform.addRow(self.guard_check)
         sform.addRow(self.log_check)
 
         perf = QGroupBox("Performance")
@@ -216,6 +224,10 @@ class MainWindow(QMainWindow):
                 LoadedModel(identity, self.spec),
                 smoothing=self.smoothing_check.isChecked())
 
+    def _on_guard_toggled(self, on: bool):
+        if self.pipeline:
+            self.pipeline.no_hand_guard = on
+
     # ------------------------------------------------------------ control --
     def _toggle(self):
         if self.thread:
@@ -245,7 +257,8 @@ class MainWindow(QMainWindow):
             self.pipeline = InferencePipeline(
                 model, self.spec, self.landmarker,
                 smoothing=self.smoothing_check.isChecked(),
-                eraser=self.eraser_check.isChecked())
+                eraser=self.eraser_check.isChecked(),
+                no_hand_guard=self.guard_check.isChecked())
         except SpecError as e:
             self.landmarker.__exit__(None, None, None)
             self.landmarker = None
@@ -307,7 +320,8 @@ class MainWindow(QMainWindow):
         self.prob_label.setText(
             "p(writing) —" if result.probability is None
             else f"p(writing) {result.probability:.3f}"
-                 f"   ·   raw {'yes' if result.raw_decision else 'no'}")
+                 f"   ·   raw {'yes' if result.raw_decision else 'no'}"
+                 + ("   ·   no hand → held off" if result.no_hand_guard else ""))
 
         self._fps_times.append(result.timestamp_s)
         self._fps_times = self._fps_times[-30:]

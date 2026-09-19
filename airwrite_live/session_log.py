@@ -20,6 +20,8 @@ COLUMNS = [
     # the training clock: ticks released by this frame, how the camera rate
     # was handled, and the hand label that decides mirroring
     "ticks", "clock_mode", "camera_fps", "handedness",
+    # 1 where the no-hand guard overrode a writing state
+    "no_hand_guard",
 ]
 
 
@@ -60,7 +62,7 @@ class SessionLog:
             round(t.get("inference", 0), 3), round(result.total_ms, 3),
             result.ticks, result.clock_mode,
             "" if result.camera_fps is None else round(result.camera_fps, 2),
-            result.handedness,
+            result.handedness, int(getattr(result, "no_hand_guard", False)),
         ])
         self.rows += 1
 

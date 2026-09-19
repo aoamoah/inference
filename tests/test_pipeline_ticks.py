@@ -83,6 +83,34 @@ def drive(pipeline, fps, seconds, size=(480, 640)):
         module.time.perf_counter = real
 
 
+class ConstantModel(FakeModel):
+    """Scores everything as writing — what a WITA model does with no hand."""
+    def predict(self, features):
+        return 0.9
+
+
+class NoHandLandmarker:
+    def detect(self, bgr, timestamp_ms):
+        return None
+
+
+def test_no_hand_guard_forces_not_writing_after_a_second():
+    pipe = InferencePipeline(ConstantModel(), v3_spec(), NoHandLandmarker())
+    results = drive(pipe, fps=30, seconds=2)
+    early = [r for r in results if r.timestamp_s < 0.9]
+    late = [r for r in results if r.timestamp_s >= 1.1]
+    assert all(r.state == "writing" and not r.no_hand_guard for r in early[5:])
+    assert all(r.state == "not_writing" and r.no_hand_guard for r in late)
+    assert all(r.probability == 0.9 for r in late)   # the model's output is untouched
+
+
+def test_no_hand_guard_can_be_switched_off():
+    pipe = InferencePipeline(ConstantModel(), v3_spec(), NoHandLandmarker(),
+                             no_hand_guard=False)
+    results = drive(pipe, fps=30, seconds=2)
+    assert results[-1].state == "writing" and not results[-1].no_hand_guard
+
+
 def test_slow_camera_is_scored_at_the_training_rate():
     model = FakeModel()
     pipe = InferencePipeline(model, v3_spec(), FakeLandmarker())
