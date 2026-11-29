@@ -28,6 +28,7 @@ from airwrite_live.landmarks import HandLandmarker
 from airwrite_live.models import LoadedModel, discover
 from airwrite_live.pipeline import (ERASING, InferencePipeline, WARMUP, WRITING,
                                     check_feature_order)
+from airwrite_live.recorder import VideoRecorder
 from airwrite_live.session_log import SessionLog
 from airwrite_live.trail import PenTrail
 from airwrite_live.spec import SpecError, load_spec
@@ -53,6 +54,7 @@ class CaptureThread(QThread):
         self.camera_index = camera_index
         self._running = True
         self.log: SessionLog | None = None
+        self.recorder: VideoRecorder | None = None
 
     def stop(self):
         self._running = False
@@ -75,6 +77,11 @@ class CaptureThread(QThread):
                 if self.log:
                     self.log.write(result, self.pipeline.model,
                                    self.pipeline.smoother.enabled)
+                if self.recorder:
+                    # The raw, unmirrored frame the model saw, under the same
+                    # frame_index and clock as its log row
+                    self.recorder.write(frame, result.frame_index,
+                                        result.timestamp_s)
                 self.frame_ready.emit(result, frame)
         finally:
             capture.release()
@@ -144,6 +151,13 @@ class MainWindow(QMainWindow):
         self.guard_check.toggled.connect(self._on_guard_toggled)
         self.log_check = QCheckBox("Log session to CSV")
         self.log_check.setChecked(True)
+        self.video_check = QCheckBox("Save video")
+        self.video_check.setChecked(False)
+        self.video_check.setToolTip(
+            "Save the raw camera stream beside the CSV log, for annotating in\n"
+            "the data collector and scoring live accuracy. Video frame k is log\n"
+            "frame_index k+1; true capture times go to a _timestamps.csv.\n"
+            "Saved unmirrored, exactly as the model saw it.")
         self.trail_check = QCheckBox("Pen trail")
         self.trail_check.setChecked(True)
         self.trail_check.setToolTip(
@@ -176,7 +190,7 @@ class MainWindow(QMainWindow):
         sform.addRow(self.eraser_check)
         sform.addRow(self.guard_check)
         sform.addRow(self.trail_check, self.clear_trail_button)
-        sform.addRow(self.log_check)
+        sform.addRow(self.log_check, self.video_check)
 
         perf = QGroupBox("Performance")
         pform = QFormLayout(perf)
@@ -282,13 +296,23 @@ class MainWindow(QMainWindow):
         if self.log_check.isChecked():
             self.log = SessionLog.create(Path("logs")).open()
 
+        # The video takes the log's name, so the pair is unmistakable; without
+        # a log it gets a timestamped name of its own
+        self.recorder = None
+        if self.video_check.isChecked():
+            stem = (self.log.path.with_suffix("") if self.log
+                    else SessionLog.create(Path("logs")).path.with_suffix(""))
+            self.recorder = VideoRecorder(stem)
+
         self.thread = CaptureThread(self.pipeline, self.camera_index)
         self.thread.log = self.log
+        self.thread.recorder = self.recorder
         self.thread.frame_ready.connect(self._on_frame)
         self.thread.failed.connect(self._on_failure)
         self.thread.start()
         self.start_button.setText("Stop")
         self.hand_box.setEnabled(False)
+        self.video_check.setEnabled(False)
 
     def _stop(self):
         if self.thread:
@@ -297,13 +321,23 @@ class MainWindow(QMainWindow):
         if self.landmarker:
             self.landmarker.__exit__(None, None, None)
             self.landmarker = None
+        messages = []
         if self.log:
             self.log.close()
-            self.statusBar().showMessage(
-                f"Logged {self.log.rows:,} frames to {self.log.path}", 8000)
+            messages.append(f"Logged {self.log.rows:,} frames to {self.log.path}")
             self.log = None
+        if self.recorder:
+            self.recorder.close()          # flushes every queued frame
+            if self.recorder.error:
+                QMessageBox.warning(self, "Video recording", self.recorder.error)
+            messages.append(f"saved {self.recorder.frames:,} video frames to "
+                            f"{self.recorder.path}")
+            self.recorder = None
+        if messages:
+            self.statusBar().showMessage("; ".join(messages), 10000)
         self.start_button.setText("Start")
         self.hand_box.setEnabled(True)
+        self.video_check.setEnabled(True)
 
     @Slot(str)
     def _on_failure(self, message: str):
